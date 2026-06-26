@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心理健康综合评估 - SDS & GAD-7</title>
+<style>
+  :root {
+    --primary: #5B8C5A;
+    --primary-light: #E8F5E9;
+    --secondary: #7E57C2;
+    --bg: #F5F0EB;
+    --card: #FFFFFF;
+    --text: #2D3436;
+    --text-light: #636E72;
+    --danger: #D63031;
+    --warning: #FDCB6E;
+    --mild: #74B9FF;
+    --border: #E0E0E0;
+    --shadow: 0 4px 24px rgba(0,0,0,0.06);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  /* ========== Header ========== */
+  .header {
+    background: linear-gradient(135deg, #5B8C5A 0%, #3D6B4F 100%);
+    color: #fff;
+    padding: 32px 20px;
+    text-align: center;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.1);
+  }
+  .header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+  }
+  .header p {
+    font-size: 0.95rem;
+    opacity: 0.9;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* ========== Container ========== */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* ========== Steps ========== */
+  .step-indicator {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .step-dot {
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    transition: all 0.35s;
+  }
+  .step-dot.active { background: var(--primary); width: 48px; }
+  .step-dot.done { background: var(--primary); opacity: 0.5; }
+
+  /* ========== Card ========== */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px 28px;
+    margin-bottom: 20px;
+  }
+
+  /* ========== Welcome ========== */
+  .welcome-icon {
+    text-align: center;
+    font-size: 3.5rem;
+    margin-bottom: 12px;
+  }
+  .welcome h2 {
+    text-align: center;
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+  }
+  .welcome .subtitle {
+    text-align: center;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+  }
+  .info-box {
+    background: #FFF9E6;
+    border-left: 4px solid var(--warning);
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    color: #5D4E37;
+    margin-bottom: 20px;
+    line-height: 1.7;
+  }
+  .info-box strong { color: #D63031; }
+
+  .scale-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .scale-card {
+    background: var(--primary-light);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .scale-card .label {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-bottom: 4px;
+  }
+  .scale-card .name {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--primary);
+  }
+  .scale-card .count {
+    font-size: 0.82rem;
+    color: var(--text-light);
+  }
+
+  /* ========== Buttons ========== */
+  .btn {
+    display: inline-block;
+    padding: 13px 32px;
+    border: none;
+    border-radius: 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: center;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    width: 100%;
+  }
+  .btn-primary:hover { background: #4A7A49; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(91,140,90,0.35); }
+  .btn-primary:disabled { background: #B0C4B0; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-outline {
+    background: #fff;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+  }
+  .btn-outline:hover { background: var(--primary-light); }
+  .btn-sm { padding: 8px 20px; font-size: 0.88rem; border-radius: 20px; }
+
+  /* ========== Question ========== */
+  .section-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .badge-anxiety { background: #E3F2FD; color: #1565C0; }
+  .badge-depression { background: #E8F5E9; color: #2E7D32; }
+
+  .question-num {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-bottom: 4px;
+  }
+  .question-text {
+    font-size: 1.12rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+  }
+  .option:hover { border-color: var(--primary); background: var(--primary-light); }
+  .option.selected { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+
+  .option-radio {
+    width: 22px; height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    margin-right: 14px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .option.selected .option-radio {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+  .option.selected .option-radio::after {
+    content: '';
+    width: 8px; height: 8px;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  .nav-btns {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .nav-btns .btn { flex: 1; }
+
+  .progress-bar-wrap {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 24px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 2px;
+    transition: width 0.4s;
+  }
+
+  /* ========== Result ========== */
+  .result-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .result-icon { font-size: 3.5rem; margin-bottom: 8px; }
+  .result-grade {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .result-score {
+    font-size: 0.95rem;
+    color: var(--text-light);
+  }
+
+  .result-panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .result-panel {
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: center;
+  }
+  .result-panel .r-label { font-size: 0.82rem; color: #666; margin-bottom: 4px; }
+  .result-panel .r-value { font-size: 1.8rem; font-weight: 700; margin-bottom: 2px; }
+  .result-panel .r-grade { font-size: 0.92rem; font-weight: 600; }
+
+  .panel-normal { background: #E8F5E9; color: #2E7D32; }
+  .panel-mild { background: #FFF3E0; color: #E65100; }
+  .panel-moderate { background: #FFF9E6; color: #F57F17; }
+  .panel-severe { background: #FFEBEE; color: #C62828; }
+
+  .result-advice {
+    background: #F8F9FA;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    line-height: 1.8;
+    font-size: 0.93rem;
+  }
+  .result-advice h3 {
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+  .result-advice ul {
+    list-style: none;
+    padding: 0;
+  }
+  .result-advice ul li::before {
+    content: '• ';
+    color: var(--primary);
+    font-weight: bold;
+  }
+
+  .disclaimer {
+    background: #FFF3CD;
+    border: 1px solid #FFC107;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 0.84rem;
+    color: #856404;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .disclaimer strong { color: #D63031; }
+
+  .restart-wrap { text-align: center; }
+
+  /* ========== Responsive ========== */
+  @media (max-width: 600px) {
+    .card { padding: 22px 16px; }
+    .scale-intro { grid-template-columns: 1fr; }
+    .result-panels { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.4rem; }
+    .question-text { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🧠 心理健康综合评估</h1>
+  <p>基于 SDS 抑郁自评量表 & GAD-7 焦虑筛查量表</p>
+</div>
+
+<div class="container" id="app"></div>
+
+<script>
+// ========================= 数据定义 =========================
+const GAD7_QUESTIONS = [
+  "感到紧张、焦虑或烦躁不安",
+  "无法停止或控制担忧",
+  "对各种事情过度担忧",
+  "难以放松下来",
+  "焦躁不安，难以静坐",
+  "变得容易烦恼或急躁",
+  "感到害怕，好像有可怕的事情会发生"
+];
+
+const SDS_QUESTIONS = [
+  { text: "我觉得闷闷不乐，情绪低沉", reverse: false },
+  { text: "我觉得一天之中早晨心情最好", reverse: true },
+  { text: "我一阵阵想哭或觉得想哭", reverse: false },
+  { text: "我晚上睡眠不好", reverse: false },
+  { text: "我吃得跟平常一样多", reverse: true },
+  { text: "我与异性密切接触时和以往一样感到愉快", reverse: true },
+  { text: "我发觉我的体重在下降", reverse: false },
+  { text: "我有便秘的苦恼", reverse: false },
+  { text: "我心跳比平时快", reverse: false },
+  { text: "我无缘无故感到疲乏", reverse: false },
+  { text: "我的头脑跟平常一样清楚", reverse: true },
+  { text: "我觉得经常做的事情并没有困难", reverse: true },
+  { text: "我觉得不安而平静不下来", reverse: false },
+  { text: "我对将来抱有希望", reverse: true },
+  { text: "我比平常容易生气激动", reverse: false },
+  { text: "我觉得作出决定是容易的", reverse: true },
+  { text: "我觉得自己是个有用的人，有人需要我", reverse: true },
+  { text: "我的生活过得很有意思", reverse: true },
+  { text: "我认为如果我死了别人会生活得好些", reverse: false },
+  { text: "平常感兴趣的事我仍然照样感兴趣", reverse: true }
+];
+
+const GAD7_OPTIONS = ["完全不会", "偶尔几天", "超过一半天数", "几乎每天"];
+const SDS_OPTIONS  = ["没有或很少时间", "少部分时间", "相当多时间", "绝大部分或全部时间"];
+
+const TOTAL_QUESTIONS = GAD7_QUESTIONS.length + SDS_QUESTIONS.length;
+
+// ========================= 状态 =========================
+let state = {
+  screen: 'welcome',      // welcome | quiz | result
+  currentQuestion: 0,     // 0 ~ TOTAL_QUESTIONS-1
+  answers: {}             // { 0: 2, 1: 0, ... }
+};
+
+// ========================= 渲染 =========================
+const app = document.getElementById('app');
+
+function render() {
+  switch (state.screen) {
+    case 'welcome': renderWelcome(); break;
+    case 'quiz': renderQuiz(); break;
+    case 'result': renderResult(); break;
+  }
+}
+
+// ---- 欢迎页 ----
+function renderWelcome() {
+  app.innerHTML = `
+    <div class="card welcome">
+      <div class="welcome-icon">🌿</div>
+      <h2>欢迎使用心理健康综合评估</h2>
+      <p class="subtitle">本测试包含焦虑筛查（GAD-7）和抑郁自评（SDS）两部分，共 ${TOTAL_QUESTIONS} 题，约需 5-8 分钟。</p>
+
+      <div class="info-box">
+        <strong>⚠️ 重要提示：</strong>本测试仅为自我评估参考工具，<strong>不能替代专业心理诊断</strong>。如结果提示风险或您感到困扰，请务必咨询精神科医生或心理咨询师。
+      </div>
+
+      <div class="scale-intro">
+        <div class="scale-card">
+          <div class="label">第一部分</div>
+          <div class="name">GAD-7 焦虑筛查</div>
+          <div class="count">${GAD7_QUESTIONS.length} 题 · 评估近两周焦虑状况</div>
+        </div>
+        <div class="scale-card">
+          <div class="label">第二部分</div>
+          <div class="name">SDS 抑郁自评</div>
+          <div class="count">${SDS_QUESTIONS.length} 题 · 评估近一周抑郁状况</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="startQuiz()">开始测试</button>
+    </div>
+  `;
+}
+
+// ---- 答题页 ----
+function renderQuiz() {
+  const qIndex = state.currentQuestion;
+  const isGAD7 = qIndex < GAD7_QUESTIONS.length;
+  const sectionLabel = isGAD7 ? '第一部分 · GAD-7 焦虑筛查' : '第二部分 · SDS 抑郁自评';
+  const badgeClass = isGAD7 ? 'badge-anxiety' : 'badge-depression';
+  const qInSection = isGAD7 ? qIndex + 1 : qIndex - GAD7_QUESTIONS.length + 1;
+  const totalInSection = isGAD7 ? GAD7_QUESTIONS.length : SDS_QUESTIONS.length;
+  const questionText = isGAD7 ? GAD7_QUESTIONS[qIndex] : SDS_QUESTIONS[qIndex - GAD7_QUESTIONS.length].text;
+  const options = isGAD7 ? GAD7_OPTIONS : SDS_OPTIONS;
+  const selected = state.answers[qIndex];
+  const progress = ((qIndex + 1) / TOTAL_QUESTIONS * 100).toFixed(0);
+
+  let optionsHTML = options.map((opt, i) => `
+    <div class="option ${selected === i ? 'selected' : ''}" onclick="selectAnswer(${qIndex}, ${i})">
+      <div class="option-radio"></div>
+      ${opt}
+    </div>
+  `).join('');
+
+  app.innerHTML = `
+    <div class="step-indicator">
+      ${Array.from({length: TOTAL_QUESTIONS}, (_, i) =>
+        `<div class="step-dot ${i < qIndex ? 'done' : ''} ${i === qIndex ? 'active' : ''}"></div>`
+      ).join('')}
+    </div>
+
+    <div class="card">
+      <div class="section-badge ${badgeClass}">${sectionLabel}</div>
+      <div class="question-num">第 ${qInSection} / ${totalInSection} 题</div>
+      <div class="question-text">${questionText}</div>
+
+      <div class="options">${optionsHTML}</div>
+
+      <div class="nav-btns">
+        ${qIndex > 0
+          ? `<button class="btn btn-outline" onclick="prevQuestion()">← 上一题</button>`
+          : `<div></div>`
+        }
+        ${selected !== undefined
+          ? (qIndex < TOTAL_QUESTIONS - 1
+              ? `<button class="btn btn-primary" onclick="nextQuestion()">下一题 →</button>`
+              : `<button class="btn btn-primary" onclick="showResult()">查看结果 📊</button>`)
+          : `<button class="btn btn-primary" disabled>请先选择答案</button>`
+        }
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width:${progress}%"></div>
+      </div>
+    </div>
+  `;
+}
+
+// ---- 结果页 ----
+function renderResult() {
+  // 计算 GAD-7 分数 (0-3 每题)
+  let gad7Total = 0;
+  for (let i = 0; i < GAD7_QUESTIONS.length; i++) {
+    gad7Total += (state.answers[i] || 0);
+  }
+
+  // 计算 SDS 分数 (1-4 每题，反向题反向计分)
+  let sdsRaw = 0;
+  for (let i = 0; i < SDS_QUESTIONS.length; i++) {
+    const qIndex = GAD7_QUESTIONS.length + i;
+    const raw = (state.answers[qIndex] || 0) + 1; // 转为 1-4
+    const score = SDS_QUESTIONS[i].reverse ? (5 - raw) : raw;
+    sdsRaw += score;
+  }
+  const sdsStandard = Math.round(sdsRaw * 1.25);
+
+  // GAD-7 等级
+  let gad7Grade, gad7PanelClass;
+  if (gad7Total <= 4) { gad7Grade = '正常范围'; gad7PanelClass = 'panel-normal'; }
+  else if (gad7Total <= 9) { gad7Grade = '轻度焦虑'; gad7PanelClass = 'panel-mild'; }
+  else if (gad7Total <= 14) { gad7Grade = '中度焦虑'; gad7PanelClass = 'panel-moderate'; }
+  else { gad7Grade = '重度焦虑'; gad7PanelClass = 'panel-severe'; }
+
+  // SDS 等级
+  let sdsGrade, sdsPanelClass;
+  if (sdsStandard < 53) { sdsGrade = '正常范围'; sdsPanelClass = 'panel-normal'; }
+  else if (sdsStandard <= 62) { sdsGrade = '轻度抑郁'; sdsPanelClass = 'panel-mild'; }
+  else if (sdsStandard <= 72) { sdsGrade = '中度抑郁'; sdsPanelClass = 'panel-moderate'; }
+  else { sdsGrade = '重度抑郁'; sdsPanelClass = 'panel-severe'; }
+
+  // 综合建议
+  const bothNormal = gad7Total <= 4 && sdsStandard < 53;
+  const anySevere = gad7Total >= 15 || sdsStandard > 72;
+  const anyModerate = (gad7Total >= 10 && gad7Total <= 14) || (sdsStandard >= 63 && sdsStandard <= 72);
+  const anyMild = (gad7Total >= 5 && gad7Total <= 9) || (sdsStandard >= 53 && sdsStandard <= 62);
+
+  let adviceHTML = '';
+  if (bothNormal) {
+    adviceHTML = `
+      <h3>✅ 评估结果良好</h3>
+      <p>您的焦虑和抑郁指标均在正常范围内。请继续保持健康的生活方式：</p>
+      <ul>
+        <li>保持规律作息，每天保证 7-8 小时睡眠</li>
+        <li>坚持适量运动，每周至少 150 分钟中等强度活动</li>
+        <li>保持社交联系，与家人朋友定期沟通</li>
+        <li>培养兴趣爱好，学会放松技巧（如冥想、深呼吸）</li>
+      </ul>
+    `;
+  } else if (anySevere) {
+    adviceHTML = `
+      <h3>⚠️ 建议尽快寻求专业帮助</h3>
+      <p>您的评估结果显示存在<strong>重度</strong>症状的可能，强烈建议您：</p>
+      <ul>
+        <li><strong>尽快预约精神科或心理科门诊</strong>，进行专业评估</li>
+        <li>如出现自伤或自杀念头，请立即拨打心理援助热线：<strong>400-161-9995</strong></li>
+        <li>告诉信任的家人或朋友您的感受，不要独自承受</li>
+        <li>避免在此期间做出重大人生决策</li>
+      </ul>
+    `;
+  } else if (anyModerate) {
+    adviceHTML = `
+      <h3>🔶 建议关注并考虑专业评估</h3>
+      <p>您的评估结果提示存在<strong>中度</strong>症状的可能：</p>
+      <ul>
+        <li>建议预约心理咨询或精神科门诊进行评估</li>
+        <li>关注睡眠、饮食和日常情绪变化，做好记录</li>
+        <li>尝试规律运动和有氧锻炼，有助于改善情绪</li>
+        <li>减少咖啡因和酒精摄入</li>
+      </ul>
+    `;
+  } else if (anyMild) {
+    adviceHTML = `
+      <h3>🟡 轻度症状，建议自我调节</h3>
+      <p>您的评估结果提示存在<strong>轻度</strong>症状：</p>
+      <ul>
+        <li>尝试正念冥想或深呼吸练习，每天 10-15 分钟</li>
+        <li>规律作息和运动对改善情绪非常有帮助</li>
+        <li>如果症状持续超过两周或加重，建议咨询专业人士</li>
+        <li>与信任的人聊聊您的感受</li>
+      </ul>
+    `;
+  }
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="result-header">
+        <div class="result-icon">${bothNormal ? '🌈' : anySevere ? '🆘' : anyModerate ? '🔶' : '🌤️'}</div>
+        <div class="result-grade">${bothNormal ? '您的心理健康状况良好' : '评估完成，请查看详情'}</div>
+        <div class="result-score">测试时间：${new Date().toLocaleString('zh-CN')}</div>
+      </div>
+
+      <div class="result-panels">
+        <div class="result-panel ${gad7PanelClass}">
+          <div class="r-label">焦虑评估 (GAD-7)</div>
+          <div class="r-value">${gad7Total} 分</div>
+          <div class="r-grade">${gad7Grade}</div>
+          <div style="font-size:0.78rem;margin-top:4px;opacity:0.8">满分 21 分</div>
+        </div>
+        <div class="result-panel ${sdsPanelClass}">
+          <div class="r-label">抑郁评估 (SDS)</div>
+          <div class="r-value">${sdsStandard} 分</div>
+          <div class="r-grade">${sdsGrade}</div>
+          <div style="font-size:0.78rem;margin-top:4px;opacity:0.8">标准分（粗分×1.25）</div>
+        </div>
+      </div>
+
+      <div class="result-advice">${adviceHTML}</div>
+
+      <div class="disclaimer">
+        <strong>⚠️ 免责声明：</strong>本测试结果仅作为心理健康自我筛查参考，<strong>不能作为临床诊断依据</strong>。诊断应由具有执业资格的精神科医师在全面评估后作出。如果您对自己的心理健康有任何担忧，请务必寻求专业帮助。
+      </div>
+
+      <div class="restart-wrap">
+        <button class="btn btn-outline btn-sm" onclick="restart()">🔄 重新测试</button>
+      </div>
+    </div>
+  `;
+}
+
+// ========================= 交互 =========================
+function startQuiz() {
+  state.screen = 'quiz';
+  state.currentQuestion = 0;
+  state.answers = {};
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectAnswer(qIndex, value) {
+  state.answers[qIndex] = value;
+  render();
+}
+
+function nextQuestion() {
+  if (state.currentQuestion < TOTAL_QUESTIONS - 1) {
+    state.currentQuestion++;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function prevQuestion() {
+  if (state.currentQuestion > 0) {
+    state.currentQuestion--;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function showResult() {
+  state.screen = 'result';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restart() {
+  state = { screen: 'welcome', currentQuestion: 0, answers: {} };
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ========================= 启动 =========================
+render();
+</script>
+
+</body>
+</html>
